@@ -292,7 +292,7 @@ class PlexusIoFileResourceCollectionTest {
     private static List<String> names(List<PlexusIoResource> resources) {
         List<String> names = new ArrayList<>();
         for (PlexusIoResource resource : resources) {
-            names.add(resource.getName());
+            names.add(resource.getName().replace('\\', '/'));
         }
         return names;
     }
