@@ -23,15 +23,19 @@ import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.Iterator;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutorService;
 
 import org.codehaus.plexus.components.io.attributes.FileAttributes;
 import org.codehaus.plexus.components.io.attributes.PlexusIoResourceAttributes;
 import org.codehaus.plexus.components.io.attributes.SimpleResourceAttributes;
+import org.codehaus.plexus.components.io.filemappers.PrefixFileMapper;
 import org.codehaus.plexus.components.io.functions.PlexusIoResourceConsumer;
 import org.codehaus.plexus.util.DirectoryScanner;
 
@@ -138,7 +142,9 @@ public class PlexusIoFileResourceCollection extends AbstractPlexusIoResourceColl
         super.setPrefix(prefix.replace(nonSeparator, File.separatorChar));
     }
 
-    private void addResources(List<PlexusIoResource> result, String[] resources) throws IOException {
+    private void addResources(
+            List<PlexusIoResource> result, String[] resources, Set<String> dirsWithFiles, boolean select)
+            throws IOException {
 
         final File dir = getBaseDir();
         for (String name : resources) {
@@ -148,15 +154,31 @@ public class PlexusIoFileResourceCollection extends AbstractPlexusIoResourceColl
             FileAttributes fattrs = new FileAttributes(f, isFollowingSymLinks());
             PlexusIoResourceAttributes attrs = mergeAttributes(fattrs, fattrs.isDirectory());
 
-            String remappedName = getName(name);
+            // File mappers reject the empty name of the base directory; only the prefix applies to it.
+            String remappedName =
+                    name.isEmpty() ? PrefixFileMapper.getMappedFileName(getPrefix(), name) : getName(name);
 
             PlexusIoResource resource =
                     ResourceFactory.createResource(f, remappedName, null, getStreamTransformer(), attrs);
 
-            if (isSelected(resource)) {
-                result.add(resource);
+            if (select && !isSelected(resource)) {
+                continue;
+            }
+            result.add(resource);
+            if (dirsWithFiles != null) {
+                addParentDirs(dirsWithFiles, sourceDir);
             }
         }
+    }
+
+    private static void addParentDirs(Set<String> dirsWithFiles, String fileName) {
+        int slash = fileName.lastIndexOf('/');
+        while (slash >= 0) {
+            dirsWithFiles.add(fileName.substring(0, slash));
+            fileName = fileName.substring(0, slash);
+            slash = fileName.lastIndexOf('/');
+        }
+        dirsWithFiles.add("");
     }
 
     @Override
@@ -199,6 +221,72 @@ public class PlexusIoFileResourceCollection extends AbstractPlexusIoResourceColl
 
     @Override
     public Iterator<PlexusIoResource> getResources() throws IOException {
+        final DirectoryScanner ds = scan();
+        final Set<String> dirsWithFiles = new LinkedHashSet<>();
+        dirsWithFiles.add("");
+        final List<PlexusIoResource> files = new ArrayList<>();
+        addResources(files, ds.getIncludedFiles(), dirsWithFiles, true);
+
+        final List<PlexusIoResource> result = new ArrayList<>();
+        String[] dirs = isIncludingEmptyDirectories() ? ds.getIncludedDirectories() : directoryNames(dirsWithFiles);
+        addResources(result, dirs, null, true);
+        result.addAll(files);
+        return result.iterator();
+    }
+
+    @Override
+    public long getLastModified() throws IOException {
+        final DirectoryScanner ds = scan();
+        final Set<String> dirsWithFiles = new LinkedHashSet<>();
+        dirsWithFiles.add("");
+        final List<PlexusIoResource> files = new ArrayList<>();
+        addResources(files, ds.getIncludedFiles(), dirsWithFiles, true);
+
+        // A directory is not necessarily a resource: include patterns need not match directory
+        // names, and file selectors may reject them. Its timestamp still has to be considered,
+        // because deleting the last file of a directory changes only that directory's timestamp.
+        for (String dir : ds.getIncludedDirectories()) {
+            dirsWithFiles.add(dir.replace('\\', '/'));
+        }
+        if (!isIncludingEmptyDirectories()) {
+            // A directory that no longer matches the includes may have held a file before it was deleted.
+            for (String dir : ds.getNotIncludedDirectories()) {
+                dirsWithFiles.add(dir.replace('\\', '/'));
+            }
+        }
+        final List<PlexusIoResource> dirs = new ArrayList<>();
+        addResources(dirs, directoryNames(dirsWithFiles), null, false);
+
+        final List<PlexusIoResource> resources = new ArrayList<>(dirs);
+        resources.addAll(files);
+        return maxLastModified(resources);
+    }
+
+    private String[] directoryNames(Set<String> dirsWithFiles) {
+        List<String> dirs = new ArrayList<>(dirsWithFiles);
+        if (filenameComparator != null) {
+            Collections.sort(dirs, filenameComparator);
+        } else {
+            Collections.sort(dirs);
+        }
+        return dirs.toArray(new String[0]);
+    }
+
+    private static long maxLastModified(List<PlexusIoResource> resources) {
+        long lastModified = PlexusIoResource.UNKNOWN_MODIFICATION_DATE;
+        for (PlexusIoResource resource : resources) {
+            long l = resource.getLastModified();
+            if (l == PlexusIoResource.UNKNOWN_MODIFICATION_DATE) {
+                return PlexusIoResource.UNKNOWN_MODIFICATION_DATE;
+            }
+            if (l > lastModified) {
+                lastModified = l;
+            }
+        }
+        return lastModified;
+    }
+
+    private DirectoryScanner scan() {
         final DirectoryScanner ds = new DirectoryScanner();
         final File dir = getBaseDir();
         ds.setBasedir(dir);
@@ -217,16 +305,7 @@ public class PlexusIoFileResourceCollection extends AbstractPlexusIoResourceColl
         ds.setFollowSymlinks(isFollowingSymLinks());
         ds.setFilenameComparator(filenameComparator);
         ds.scan();
-
-        final List<PlexusIoResource> result = new ArrayList<>();
-        if (isIncludingEmptyDirectories()) {
-            String[] dirs = ds.getIncludedDirectories();
-            addResources(result, dirs);
-        }
-
-        String[] files = ds.getIncludedFiles();
-        addResources(result, files);
-        return result.iterator();
+        return ds;
     }
 
     @Override

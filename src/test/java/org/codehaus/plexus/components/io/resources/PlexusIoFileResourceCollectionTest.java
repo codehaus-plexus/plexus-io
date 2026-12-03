@@ -21,10 +21,16 @@ import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.nio.file.attribute.FileTime;
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 
+import org.codehaus.plexus.components.io.filemappers.FileMapper;
+import org.codehaus.plexus.components.io.filemappers.PrefixFileMapper;
+import org.codehaus.plexus.components.io.fileselectors.FileSelector;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.DisabledOnOs;
 import org.junit.jupiter.api.condition.OS;
@@ -108,6 +114,157 @@ class PlexusIoFileResourceCollectionTest {
         }
 
         assertTrue(names.contains("aRegularFile.txt"), "regular files must still be collected, got " + names);
+    }
+
+    @Test
+    void includingEmptyDirectoriesFalseKeepsOnlyDirectoriesWithFiles(@TempDir Path tempDir) throws Exception {
+        Path src = Files.createDirectories(tempDir.resolve("src/main/java"));
+        Files.createDirectories(tempDir.resolve("empty"));
+        Files.createDirectories(tempDir.resolve("src/empty"));
+        Files.write(src.resolve("A.java"), "class A {}".getBytes(UTF_8));
+
+        PlexusIoFileResourceCollection collection = collection(tempDir, false);
+
+        assertEquals(
+                new HashSet<>(asList("", "src", "src/main", "src/main/java", "src/main/java/A.java")),
+                new HashSet<>(names(all(collection))));
+    }
+
+    @Test
+    void includingEmptyDirectoriesTrueKeepsAllDirectories(@TempDir Path tempDir) throws Exception {
+        Path src = Files.createDirectories(tempDir.resolve("src/main/java"));
+        Files.createDirectories(tempDir.resolve("empty"));
+        Files.createDirectories(tempDir.resolve("src/empty"));
+        Files.write(src.resolve("A.java"), "class A {}".getBytes(UTF_8));
+
+        PlexusIoFileResourceCollection collection = collection(tempDir, true);
+
+        assertEquals(
+                new HashSet<>(
+                        asList("", "src", "src/main", "src/main/java", "src/main/java/A.java", "empty", "src/empty")),
+                new HashSet<>(names(all(collection))));
+    }
+
+    @Test
+    void includingEmptyDirectoriesFalseWithIncludesKeepsDirectoriesWithFiles(@TempDir Path tempDir) throws Exception {
+        Path src = Files.createDirectories(tempDir.resolve("src/main/java"));
+        Files.createDirectories(tempDir.resolve("empty"));
+        Path file = src.resolve("A.java");
+        Files.write(file, "class A {}".getBytes(UTF_8));
+        long old = 1_000_000_000_000L;
+        for (Path path : asList(
+                tempDir, tempDir.resolve("empty"), tempDir.resolve("src"), tempDir.resolve("src/main"), src, file)) {
+            Files.setLastModifiedTime(path, FileTime.fromMillis(old));
+        }
+
+        PlexusIoFileResourceCollection collection = collection(tempDir, false);
+        collection.setIncludes(new String[] {"**/*.java"});
+
+        assertEquals(
+                new HashSet<>(asList("", "src", "src/main", "src/main/java", "src/main/java/A.java")),
+                new HashSet<>(names(all(collection))));
+        assertEquals(old, collection.getLastModified());
+
+        Files.delete(file);
+
+        assertTrue(collection.getLastModified() > old, "deleting the only java file must make the collection newer");
+    }
+
+    @Test
+    void lastModifiedIncludesDirectoriesRejectedBySelectors(@TempDir Path tempDir) throws Exception {
+        Path src = Files.createDirectories(tempDir.resolve("src"));
+        Path file = src.resolve("A.java");
+        Files.write(file, "class A {}".getBytes(UTF_8));
+        long old = 1_000_000_000_000L;
+        for (Path path : asList(tempDir, src, file)) {
+            Files.setLastModifiedTime(path, FileTime.fromMillis(old));
+        }
+
+        PlexusIoFileResourceCollection collection = collection(tempDir, false);
+        collection.setFileSelectors(new FileSelector[] {fileInfo -> !fileInfo.isDirectory()});
+
+        assertEquals(asList("src/A.java"), names(all(collection)));
+        assertEquals(old, collection.getLastModified());
+
+        long newer = Math.max(System.currentTimeMillis(), old) + 60_000;
+        Files.setLastModifiedTime(src, FileTime.fromMillis(newer));
+
+        assertTrue(collection.getLastModified() >= newer, "a deselected directory's timestamp must still count");
+    }
+
+    @Test
+    void includingEmptyDirectoriesFalseWorksWithFileMapper(@TempDir Path tempDir) throws Exception {
+        Path src = Files.createDirectories(tempDir.resolve("src"));
+        Files.write(src.resolve("A.java"), "class A {}".getBytes(UTF_8));
+        PrefixFileMapper mapper = new PrefixFileMapper();
+        mapper.setPrefix("pre/");
+
+        PlexusIoFileResourceCollection collection = collection(tempDir, false);
+        collection.setFileMappers(new FileMapper[] {mapper});
+
+        assertEquals(new HashSet<>(asList("", "pre/src", "pre/src/A.java")), new HashSet<>(names(all(collection))));
+        assertTrue(collection.getLastModified() > 0);
+    }
+
+    @Test
+    void directoryOrderFollowsFilenameComparator(@TempDir Path tempDir) throws Exception {
+        Path src = Files.createDirectories(tempDir.resolve("src"));
+        Files.write(src.resolve("A.java"), "class A {}".getBytes(UTF_8));
+
+        PlexusIoFileResourceCollection collection = collection(tempDir, false);
+        collection.setFilenameComparator(Comparator.reverseOrder());
+
+        assertEquals(asList("src", "", "src/A.java"), names(all(collection)));
+    }
+
+    @Test
+    void lastModifiedIncludesDirectoriesWithoutFiles(@TempDir Path tempDir) throws Exception {
+        Path empty = Files.createDirectories(tempDir.resolve("empty"));
+        Files.write(tempDir.resolve("A.java"), "class A {}".getBytes(UTF_8));
+        PlexusIoFileResourceCollection collection = collection(tempDir, false);
+
+        long before = collection.getLastModified();
+        long newer = Math.max(System.currentTimeMillis(), before) + 60_000;
+        Files.setLastModifiedTime(empty, FileTime.fromMillis(newer));
+
+        assertTrue(
+                collection.getLastModified() > before,
+                "changing a directory without files must make the collection newer");
+    }
+
+    @Test
+    void emptyCollectionHasKnownLastModified(@TempDir Path tempDir) throws Exception {
+        long old = 1_000_000_000_000L;
+        Files.setLastModifiedTime(tempDir, FileTime.fromMillis(old));
+
+        PlexusIoFileResourceCollection collection = collection(tempDir, false);
+
+        assertEquals(old, collection.getLastModified());
+    }
+
+    @Test
+    void deletingLastFileChangesLastModified(@TempDir Path tempDir) throws Exception {
+        Path src = Files.createDirectories(tempDir.resolve("src"));
+        Path file = src.resolve("A.java");
+        Files.write(file, "class A {}".getBytes(UTF_8));
+        long old = 1_000_000_000_000L;
+        Files.setLastModifiedTime(tempDir, FileTime.fromMillis(old));
+        Files.setLastModifiedTime(src, FileTime.fromMillis(old));
+        Files.setLastModifiedTime(file, FileTime.fromMillis(old));
+
+        PlexusIoFileResourceCollection collection = collection(tempDir, false);
+
+        assertEquals(old, collection.getLastModified());
+        Files.delete(file);
+
+        assertTrue(collection.getLastModified() > old, "deleting the last file must make the collection newer");
+    }
+
+    private static PlexusIoFileResourceCollection collection(Path baseDir, boolean includingEmptyDirectories) {
+        PlexusIoFileResourceCollection collection = new PlexusIoFileResourceCollection();
+        collection.setBaseDir(baseDir.toFile());
+        collection.setIncludingEmptyDirectories(includingEmptyDirectories);
+        return collection;
     }
 
     private static PlexusIoFileResourceCollection collection(boolean followSymlinks, String include) {
