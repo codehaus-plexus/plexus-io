@@ -41,10 +41,30 @@ import static java.util.Arrays.asList;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class PlexusIoFileResourceCollectionTest {
     private static final File SYMLINKS = new File("src/test/resources/symlinks/src");
+
+    @Test
+    void nullPrefixMeansNoPrefix() {
+        PlexusIoFileResourceCollection collection = new PlexusIoFileResourceCollection();
+
+        collection.setPrefix(null);
+
+        assertNull(collection.getPrefix());
+    }
+
+    @Test
+    void prefixUsesThePlatformSeparator() {
+        PlexusIoFileResourceCollection collection = new PlexusIoFileResourceCollection();
+        char other = File.separatorChar == '/' ? '\\' : '/';
+
+        collection.setPrefix("a" + other + "b" + other);
+
+        assertEquals("a" + File.separatorChar + "b" + File.separatorChar, collection.getPrefix());
+    }
 
     @Test
     @DisabledOnOs(OS.WINDOWS)

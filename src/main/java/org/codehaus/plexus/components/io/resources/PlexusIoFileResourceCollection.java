@@ -139,7 +139,7 @@ public class PlexusIoFileResourceCollection extends AbstractPlexusIoResourceColl
     @Override
     public void setPrefix(String prefix) {
         char nonSeparator = File.separatorChar == '/' ? '\\' : '/';
-        super.setPrefix(prefix.replace(nonSeparator, File.separatorChar));
+        super.setPrefix(prefix == null ? null : prefix.replace(nonSeparator, File.separatorChar));
     }
 
     private void addResources(
