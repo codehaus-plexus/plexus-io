@@ -20,10 +20,9 @@ import javax.inject.Inject;
 
 import java.io.Closeable;
 import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.OutputStream;
 import java.net.URLConnection;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -70,11 +69,11 @@ class ResourcesTest {
         Files.createDirectories(baseDir.toPath());
         final File aFile = new File(baseDir, A_PATH);
         Files.createDirectories(aFile.getParentFile().toPath());
-        FileOutputStream fos = new FileOutputStream(aFile);
+        OutputStream fos = Files.newOutputStream(aFile.toPath());
         fos.write("0123456789".getBytes(StandardCharsets.US_ASCII));
         fos.close();
         final File bFile = new File(baseDir, B_PATH);
-        fos = new FileOutputStream(bFile);
+        fos = Files.newOutputStream(bFile.toPath());
         fos.write("abcdefghijklmnopqrstuvwxyz".getBytes(StandardCharsets.US_ASCII));
         fos.close();
         final File yDir = new File(baseDir, Y_PATH);
@@ -90,7 +89,7 @@ class ResourcesTest {
             if (f.isFile()) {
                 ze.setSize(f.length());
                 zos.putNextEntry(ze);
-                FileInputStream fis = new FileInputStream(f);
+                InputStream fis = Files.newInputStream(f.toPath());
                 byte[] buffer = new byte[1024];
                 for (; ; ) {
                     int res = fis.read(buffer);
@@ -111,7 +110,7 @@ class ResourcesTest {
     }
 
     private void createZipFile(File dest, File dir) throws IOException {
-        FileOutputStream fos = new FileOutputStream(dest);
+        OutputStream fos = Files.newOutputStream(dest.toPath());
         ZipOutputStream zos = new ZipOutputStream(fos);
         addDirToZipFile(zos, dir, null);
         zos.close();
