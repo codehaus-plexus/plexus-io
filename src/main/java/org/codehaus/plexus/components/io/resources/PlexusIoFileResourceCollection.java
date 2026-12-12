@@ -23,7 +23,6 @@ import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.Comparator;
 import java.util.Iterator;
 import java.util.LinkedHashSet;
@@ -265,9 +264,9 @@ public class PlexusIoFileResourceCollection extends AbstractPlexusIoResourceColl
     private String[] directoryNames(Set<String> dirsWithFiles) {
         List<String> dirs = new ArrayList<>(dirsWithFiles);
         if (filenameComparator != null) {
-            Collections.sort(dirs, filenameComparator);
+            dirs.sort(filenameComparator);
         } else {
-            Collections.sort(dirs);
+            dirs.sort(Comparator.naturalOrder());
         }
         return dirs.toArray(new String[0]);
     }
