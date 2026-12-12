@@ -30,6 +30,7 @@ import java.util.Iterator;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
+import org.apache.commons.io.FileUtils;
 import org.codehaus.plexus.PlexusContainer;
 import org.codehaus.plexus.components.io.resources.PlexusIoFileResource;
 import org.codehaus.plexus.components.io.resources.PlexusIoFileResourceCollection;
@@ -65,7 +66,7 @@ class ResourcesTest {
 
     private void createFiles() throws IOException {
         final File baseDir = getFilesDir();
-        org.apache.commons.io.FileUtils.deleteDirectory(baseDir);
+        FileUtils.deleteDirectory(baseDir);
         Files.createDirectories(baseDir.toPath());
         final File aFile = new File(baseDir, A_PATH);
         Files.createDirectories(aFile.getParentFile().toPath());
