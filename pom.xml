@@ -19,7 +19,7 @@
     <tag>HEAD</tag>
   </scm>
   <issueManagement>
-    <system>jira</system>
+    <system>github</system>
     <url>https://github.com/codehaus-plexus/plexus-io/issues</url>
   </issueManagement>
   <distributionManagement>
