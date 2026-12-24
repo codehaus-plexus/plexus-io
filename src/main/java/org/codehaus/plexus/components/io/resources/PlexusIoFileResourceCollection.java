@@ -22,6 +22,9 @@ import java.io.Closeable;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.NoSuchFileException;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.Iterator;
@@ -235,7 +238,7 @@ public class PlexusIoFileResourceCollection extends AbstractPlexusIoResourceColl
 
     @Override
     public long getLastModified() throws IOException {
-        final DirectoryScanner ds = scan();
+        final Scanner ds = scan();
         final Set<String> dirsWithFiles = new LinkedHashSet<>();
         dirsWithFiles.add("");
         final List<PlexusIoResource> files = new ArrayList<>();
@@ -247,18 +250,33 @@ public class PlexusIoFileResourceCollection extends AbstractPlexusIoResourceColl
         for (String dir : ds.getIncludedDirectories()) {
             dirsWithFiles.add(dir.replace('\\', '/'));
         }
-        if (!isIncludingEmptyDirectories()) {
-            // A directory that no longer matches the includes may have held a file before it was deleted.
-            for (String dir : ds.getNotIncludedDirectories()) {
-                dirsWithFiles.add(dir.replace('\\', '/'));
-            }
-        }
         final List<PlexusIoResource> dirs = new ArrayList<>();
         addResources(dirs, directoryNames(dirsWithFiles), null, false);
 
         final List<PlexusIoResource> resources = new ArrayList<>(dirs);
         resources.addAll(files);
-        return maxLastModified(resources);
+        long lastModified = maxLastModified(resources);
+
+        // A directory that does not match the includes may have held a file before it was deleted.
+        for (String dir : ds.getNotIncludedDirectories()) {
+            Path path = new File(getBaseDir(), dir).toPath();
+            if (!ds.couldHoldSelectedFile(dir) || !isFollowingSymLinks() && Files.isSymbolicLink(path)) {
+                continue;
+            }
+            long l;
+            try {
+                l = Files.getLastModifiedTime(path).toMillis();
+            } catch (NoSuchFileException e) {
+                // deleted since the scan
+                l = PlexusIoResource.UNKNOWN_MODIFICATION_DATE;
+            }
+            if (l == PlexusIoResource.UNKNOWN_MODIFICATION_DATE
+                    || lastModified == PlexusIoResource.UNKNOWN_MODIFICATION_DATE) {
+                return PlexusIoResource.UNKNOWN_MODIFICATION_DATE;
+            }
+            lastModified = Math.max(lastModified, l);
+        }
+        return lastModified;
     }
 
     private String[] directoryNames(Set<String> dirsWithFiles) {
@@ -285,8 +303,28 @@ public class PlexusIoFileResourceCollection extends AbstractPlexusIoResourceColl
         return lastModified;
     }
 
-    private DirectoryScanner scan() {
-        final DirectoryScanner ds = new DirectoryScanner();
+    private static class Scanner extends DirectoryScanner {
+        @Override
+        protected void slowScan() {
+            // Only visits directories that cannot hold a file matching the includes.
+        }
+
+        boolean couldHoldSelectedFile(String dir) {
+            if (!couldHoldIncluded(dir)) {
+                return false;
+            }
+            for (String exclude : excludes) {
+                // Other patterns may match the directory but not every file below it.
+                if (exclude.endsWith(File.separator + "**") && matchPath(exclude, dir, isCaseSensitive)) {
+                    return false;
+                }
+            }
+            return true;
+        }
+    }
+
+    private Scanner scan() {
+        final Scanner ds = new Scanner();
         final File dir = getBaseDir();
         ds.setBasedir(dir);
         final String[] inc = getIncludes();
