@@ -191,6 +191,26 @@ class PlexusIoFileResourceCollectionTest {
     }
 
     @Test
+    void deletingLastIncludedFileChangesLastModifiedWithEmptyDirectories(@TempDir Path tempDir) throws Exception {
+        Path src = Files.createDirectories(tempDir.resolve("src/main/java"));
+        Path file = src.resolve("A.java");
+        Files.write(file, "class A {}".getBytes(UTF_8));
+        long old = 1_000_000_000_000L;
+        for (Path path : asList(tempDir, tempDir.resolve("src"), tempDir.resolve("src/main"), src, file)) {
+            Files.setLastModifiedTime(path, FileTime.fromMillis(old));
+        }
+
+        PlexusIoFileResourceCollection collection = collection(tempDir, true);
+        collection.setIncludes(new String[] {"**/*.java"});
+
+        assertEquals(old, collection.getLastModified());
+
+        Files.delete(file);
+
+        assertTrue(collection.getLastModified() > old, "deleting the only java file must make the collection newer");
+    }
+
+    @Test
     void lastModifiedIncludesDirectoriesRejectedBySelectors(@TempDir Path tempDir) throws Exception {
         Path src = Files.createDirectories(tempDir.resolve("src"));
         Path file = src.resolve("A.java");

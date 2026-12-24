@@ -247,11 +247,9 @@ public class PlexusIoFileResourceCollection extends AbstractPlexusIoResourceColl
         for (String dir : ds.getIncludedDirectories()) {
             dirsWithFiles.add(dir.replace('\\', '/'));
         }
-        if (!isIncludingEmptyDirectories()) {
-            // A directory that no longer matches the includes may have held a file before it was deleted.
-            for (String dir : ds.getNotIncludedDirectories()) {
-                dirsWithFiles.add(dir.replace('\\', '/'));
-            }
+        // A directory that does not match the includes may have held a file before it was deleted.
+        for (String dir : ds.getNotIncludedDirectories()) {
+            dirsWithFiles.add(dir.replace('\\', '/'));
         }
         final List<PlexusIoResource> dirs = new ArrayList<>();
         addResources(dirs, directoryNames(dirsWithFiles), null, false);
