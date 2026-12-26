@@ -235,11 +235,11 @@ public class PlexusIoFileResourceCollection extends AbstractPlexusIoResourceColl
 
     @Override
     public long getLastModified() throws IOException {
-        final DirectoryScanner ds = scan();
+        final ResourceScanner ds = scan();
         final Set<String> dirsWithFiles = new LinkedHashSet<>();
         dirsWithFiles.add("");
-        final List<PlexusIoResource> files = new ArrayList<>();
-        addResources(files, ds.getIncludedFiles(), dirsWithFiles, true);
+        final List<PlexusIoResource> resources = new ArrayList<>();
+        addResources(resources, ds.getIncludedFiles(), dirsWithFiles, true);
 
         // A directory is not necessarily a resource: include patterns need not match directory
         // names, and file selectors may reject them. Its timestamp still has to be considered,
@@ -247,17 +247,8 @@ public class PlexusIoFileResourceCollection extends AbstractPlexusIoResourceColl
         for (String dir : ds.getIncludedDirectories()) {
             dirsWithFiles.add(dir.replace('\\', '/'));
         }
-        if (!isIncludingEmptyDirectories()) {
-            // A directory that no longer matches the includes may have held a file before it was deleted.
-            for (String dir : ds.getNotIncludedDirectories()) {
-                dirsWithFiles.add(dir.replace('\\', '/'));
-            }
-        }
-        final List<PlexusIoResource> dirs = new ArrayList<>();
-        addResources(dirs, directoryNames(dirsWithFiles), null, false);
-
-        final List<PlexusIoResource> resources = new ArrayList<>(dirs);
-        resources.addAll(files);
+        ds.addPotentialParents(dirsWithFiles);
+        addResources(resources, directoryNames(dirsWithFiles), null, false);
         return maxLastModified(resources);
     }
 
@@ -285,8 +276,20 @@ public class PlexusIoFileResourceCollection extends AbstractPlexusIoResourceColl
         return lastModified;
     }
 
-    private DirectoryScanner scan() {
-        final DirectoryScanner ds = new DirectoryScanner();
+    private static final class ResourceScanner extends DirectoryScanner {
+        void addPotentialParents(Set<String> directories) {
+            // getNotIncludedDirectories() also scans subtrees that cannot contain a match.
+            // Only a directory the fast scan could descend into can have lost a matching file.
+            for (String dir : dirsNotIncluded) {
+                if (couldHoldIncluded(dir)) {
+                    directories.add(dir.replace('\\', '/'));
+                }
+            }
+        }
+    }
+
+    private ResourceScanner scan() {
+        final ResourceScanner ds = new ResourceScanner();
         final File dir = getBaseDir();
         ds.setBasedir(dir);
         final String[] inc = getIncludes();
