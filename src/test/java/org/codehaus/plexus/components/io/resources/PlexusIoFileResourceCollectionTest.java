@@ -211,6 +211,23 @@ class PlexusIoFileResourceCollectionTest {
     }
 
     @Test
+    void lastModifiedIgnoresDirectoriesOutsideIncludes(@TempDir Path tempDir) throws Exception {
+        Path src = Files.createDirectories(tempDir.resolve("src"));
+        Path file = Files.createFile(src.resolve("A.java"));
+        Path target = Files.createDirectories(tempDir.resolve("target/classes"));
+        long old = 1_000_000_000_000L;
+        for (Path path : asList(tempDir, src, file)) {
+            Files.setLastModifiedTime(path, FileTime.fromMillis(old));
+        }
+        Files.createFile(target.resolve("A.class"));
+
+        PlexusIoFileResourceCollection collection = collection(tempDir, true);
+        collection.setIncludes(new String[] {"src/**/*.java"});
+
+        assertEquals(old, collection.getLastModified());
+    }
+
+    @Test
     void lastModifiedIncludesDirectoriesRejectedBySelectors(@TempDir Path tempDir) throws Exception {
         Path src = Files.createDirectories(tempDir.resolve("src"));
         Path file = src.resolve("A.java");
