@@ -27,8 +27,6 @@ import java.net.URLConnection;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.Iterator;
-import java.util.zip.ZipEntry;
-import java.util.zip.ZipOutputStream;
 
 import org.apache.commons.io.FileUtils;
 import org.codehaus.plexus.PlexusContainer;
@@ -79,42 +77,6 @@ class ResourcesTest {
         fos.close();
         final File yDir = new File(baseDir, Y_PATH);
         Files.createDirectories(yDir.toPath());
-    }
-
-    private void addDirToZipFile(ZipOutputStream zos, File dir, String path) throws IOException {
-        final String prefix = path == null ? "" : (path + "/");
-        File[] files = dir.listFiles();
-        for (File f : files) {
-            final String entryName = prefix + f.getName();
-            ZipEntry ze = new ZipEntry(entryName);
-            if (f.isFile()) {
-                ze.setSize(f.length());
-                zos.putNextEntry(ze);
-                InputStream fis = Files.newInputStream(f.toPath());
-                byte[] buffer = new byte[1024];
-                for (; ; ) {
-                    int res = fis.read(buffer);
-                    if (res == -1) {
-                        break;
-                    }
-                    if (res > 0) {
-                        zos.write(buffer, 0, res);
-                    }
-                }
-                fis.close();
-                ze.setTime(f.lastModified());
-                zos.closeEntry();
-            } else {
-                addDirToZipFile(zos, f, entryName);
-            }
-        }
-    }
-
-    private void createZipFile(File dest, File dir) throws IOException {
-        OutputStream fos = Files.newOutputStream(dest.toPath());
-        ZipOutputStream zos = new ZipOutputStream(fos);
-        addDirToZipFile(zos, dir, null);
-        zos.close();
     }
 
     private void compare(InputStream in, File file) throws IOException {
