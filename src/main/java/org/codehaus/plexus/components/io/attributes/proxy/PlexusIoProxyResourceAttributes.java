@@ -1,7 +1,5 @@
 package org.codehaus.plexus.components.io.attributes.proxy;
 
-import javax.annotation.Nullable;
-
 import org.codehaus.plexus.components.io.attributes.PlexusIoResourceAttributes;
 
 public class PlexusIoProxyResourceAttributes implements PlexusIoResourceAttributes {
@@ -37,7 +35,6 @@ public class PlexusIoProxyResourceAttributes implements PlexusIoResourceAttribut
         return target.isWorldExecutable();
     }
 
-    @Nullable
     @Override
     public Integer getGroupId() {
         return target.getGroupId();
@@ -78,7 +75,6 @@ public class PlexusIoProxyResourceAttributes implements PlexusIoResourceAttribut
         return target.isWorldWritable();
     }
 
-    @Nullable
     @Override
     public String getGroupName() {
         return target.getGroupName();

@@ -16,7 +16,6 @@ package org.codehaus.plexus.components.io.filemappers;
  * limitations under the License.
  */
 
-import javax.annotation.Nonnull;
 import javax.inject.Named;
 
 /**
@@ -29,9 +28,8 @@ public class FlattenFileMapper extends AbstractFileMapper {
      */
     public static final String ROLE_HINT = "flatten";
 
-    @Nonnull
     @Override
-    public String getMappedFileName(@Nonnull String pName) {
+    public String getMappedFileName(String pName) {
         String name = super.getMappedFileName(pName); // Check for null, etc.
         int offset = pName.lastIndexOf('/');
         if (offset >= 0) {

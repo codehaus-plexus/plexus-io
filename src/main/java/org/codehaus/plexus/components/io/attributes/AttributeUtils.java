@@ -15,9 +15,6 @@
  */
 package org.codehaus.plexus.components.io.attributes;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
-
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -38,7 +35,7 @@ public class AttributeUtils {
     /*
     Reads last-modified with proper failure handling if something goes wrong.
      */
-    public static long getLastModified(@Nonnull File file) {
+    public static long getLastModified(File file) {
         try {
             BasicFileAttributes basicFileAttributes = Files.readAttributes(file.toPath(), BasicFileAttributes.class);
             return basicFileAttributes.lastModifiedTime().toMillis();
@@ -47,14 +44,13 @@ public class AttributeUtils {
         }
     }
 
-    public static void chmod(@Nonnull File file, int mode) throws IOException {
+    public static void chmod(File file, int mode) throws IOException {
         final Path path = file.toPath();
         if (!Files.isSymbolicLink(path)) {
             Files.setPosixFilePermissions(path, getPermissions(mode));
         }
     }
 
-    @Nonnull
     public static Set<PosixFilePermission> getPermissions(int mode) {
         Set<PosixFilePermission> perms = new HashSet<>();
         // add owners permission
@@ -90,13 +86,11 @@ public class AttributeUtils {
         return perms;
     }
 
-    @Nonnull
-    public static PosixFileAttributes getPosixFileAttributes(@Nonnull File file) throws IOException {
+    public static PosixFileAttributes getPosixFileAttributes(File file) throws IOException {
         return Files.readAttributes(file.toPath(), PosixFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
     }
 
-    @Nonnull
-    public static BasicFileAttributes getFileAttributes(@Nonnull File file) throws IOException {
+    public static BasicFileAttributes getFileAttributes(File file) throws IOException {
         return getFileAttributes(file.toPath());
     }
 
@@ -115,8 +109,7 @@ public class AttributeUtils {
         return path.getFileSystem().supportedFileAttributeViews().contains("unix");
     }
 
-    @Nullable
-    public static FileOwnerAttributeView getFileOwnershipInfo(@Nonnull File file) throws IOException {
+    public static FileOwnerAttributeView getFileOwnershipInfo(File file) throws IOException {
         try {
             return Files.getFileAttributeView(file.toPath(), FileOwnerAttributeView.class, LinkOption.NOFOLLOW_LINKS);
         } catch (UnsupportedOperationException e) {

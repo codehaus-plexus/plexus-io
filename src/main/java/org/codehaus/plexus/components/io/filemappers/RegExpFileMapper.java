@@ -16,7 +16,6 @@ package org.codehaus.plexus.components.io.filemappers;
  * limitations under the License.
  */
 
-import javax.annotation.Nonnull;
 import javax.inject.Named;
 
 import java.util.regex.Matcher;
@@ -82,9 +81,8 @@ public class RegExpFileMapper extends AbstractFileMapper {
         replaceAll = pReplaceAll;
     }
 
-    @Nonnull
     @Override
-    public String getMappedFileName(@Nonnull String pName) {
+    public String getMappedFileName(String pName) {
         final String name = super.getMappedFileName(pName);
         if (pattern == null) {
             throw new IllegalStateException("The regular expression pattern has not been set.");

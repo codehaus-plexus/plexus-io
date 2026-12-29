@@ -16,7 +16,6 @@ package org.codehaus.plexus.components.io.filemappers;
  * limitations under the License.
  */
 
-import javax.annotation.Nonnull;
 import javax.inject.Inject;
 
 import java.io.IOException;
@@ -47,7 +46,6 @@ class FileSelectorTest {
         for (int i = 0; i < pInput.length; i++) {
             final String name = pInput[i];
             AbstractPlexusIoResource resource = new AbstractPlexusIoResource(name, 0, 0, true, false, true) {
-                @Nonnull
                 @Override
                 public InputStream getContents() {
                     throw new IllegalStateException("Not implemented");

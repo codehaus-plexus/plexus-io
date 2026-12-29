@@ -15,7 +15,6 @@ package org.codehaus.plexus.components.io.functions;
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import javax.annotation.Nonnull;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -37,6 +36,5 @@ public interface InputStreamTransformer {
      * @return A transformed stream or possibly the supplied stream
      * @throws IOException
      */
-    @Nonnull
-    InputStream transform(@Nonnull PlexusIoResource resource, @Nonnull InputStream inputStream) throws IOException;
+    InputStream transform(PlexusIoResource resource, InputStream inputStream) throws IOException;
 }

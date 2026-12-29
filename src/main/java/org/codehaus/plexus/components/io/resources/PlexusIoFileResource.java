@@ -16,8 +16,6 @@ package org.codehaus.plexus.components.io.resources;
  * limitations under the License.
  */
 
-import javax.annotation.Nonnull;
-
 import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.FileInputStream;
@@ -49,13 +47,10 @@ import static java.util.Objects.requireNonNull;
 public class PlexusIoFileResource extends AbstractPlexusIoResource
         implements ResourceAttributeSupplier, FileSupplier, HardLinkIdentitySupplier {
 
-    @Nonnull
     private final File file;
 
-    @Nonnull
     private final PlexusIoResourceAttributes attributes;
 
-    @Nonnull
     private final FileAttributes fileAttributes;
 
     private final ContentSupplier contentSupplier;
@@ -64,15 +59,14 @@ public class PlexusIoFileResource extends AbstractPlexusIoResource
 
     private final DeferredFileOutputStream dfos;
 
-    protected PlexusIoFileResource(@Nonnull File file, @Nonnull String name, @Nonnull PlexusIoResourceAttributes attrs)
-            throws IOException {
+    protected PlexusIoFileResource(File file, String name, PlexusIoResourceAttributes attrs) throws IOException {
         this(file, name, attrs, null, null);
     }
 
     PlexusIoFileResource(
-            @Nonnull final File file,
-            @Nonnull String name,
-            @Nonnull PlexusIoResourceAttributes attrs,
+            final File file,
+            String name,
+            PlexusIoResourceAttributes attrs,
             final ContentSupplier contentSupplier,
             final InputStreamTransformer streamTransformer)
             throws IOException {
@@ -80,10 +74,10 @@ public class PlexusIoFileResource extends AbstractPlexusIoResource
     }
 
     PlexusIoFileResource(
-            @Nonnull final File file,
-            @Nonnull String name,
-            @Nonnull PlexusIoResourceAttributes attrs,
-            @Nonnull FileAttributes fileAttributes,
+            final File file,
+            String name,
+            PlexusIoResourceAttributes attrs,
+            FileAttributes fileAttributes,
             final ContentSupplier contentSupplier,
             final InputStreamTransformer streamTransformer)
             throws IOException {
@@ -111,8 +105,7 @@ public class PlexusIoFileResource extends AbstractPlexusIoResource
     }
 
     private static DeferredFileOutputStream asDeferredStream(
-            @Nonnull ContentSupplier supplier, @Nonnull InputStreamTransformer transToUse, PlexusIoResource resource)
-            throws IOException {
+            ContentSupplier supplier, InputStreamTransformer transToUse, PlexusIoResource resource) throws IOException {
         DeferredFileOutputStream dfos = DeferredFileOutputStream.builder()
                 .setThreshold(5000000)
                 .setPrefix("p-archiver")
@@ -136,13 +129,11 @@ public class PlexusIoFileResource extends AbstractPlexusIoResource
     /**
      * Returns the resource file.
      */
-    @Nonnull
     @Override
     public File getFile() {
         return file;
     }
 
-    @Nonnull
     @Override
     public InputStream getContents() throws IOException {
         if (dfos == null) {
@@ -162,7 +153,6 @@ public class PlexusIoFileResource extends AbstractPlexusIoResource
         }
     }
 
-    @Nonnull
     @Override
     public URL getURL() throws IOException {
         return getFile().toURI().toURL();
@@ -198,13 +188,11 @@ public class PlexusIoFileResource extends AbstractPlexusIoResource
         return fileAttributes.isRegularFile();
     }
 
-    @Nonnull
     @Override
     public PlexusIoResourceAttributes getAttributes() {
         return attributes;
     }
 
-    @Nonnull
     public FileAttributes getFileAttributes() {
         return fileAttributes;
     }

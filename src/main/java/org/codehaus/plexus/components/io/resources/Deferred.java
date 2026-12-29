@@ -15,8 +15,6 @@
  */
 package org.codehaus.plexus.components.io.resources;
 
-import javax.annotation.Nonnull;
-
 import java.io.ByteArrayInputStream;
 import java.io.FileInputStream;
 import java.io.IOException;
@@ -55,7 +53,6 @@ class Deferred implements ContentSupplier, NameSupplier, SizeSupplier, HardLinkI
         }
     }
 
-    @Nonnull
     @Override
     public InputStream getContents() throws IOException {
         if (dfos == null) {

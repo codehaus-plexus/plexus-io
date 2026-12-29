@@ -16,7 +16,6 @@ package org.codehaus.plexus.components.io.filemappers;
  * limitations under the License.
  */
 
-import javax.annotation.Nonnull;
 import javax.inject.Named;
 
 /**
@@ -57,9 +56,8 @@ public class MergeFileMapper extends AbstractFileMapper {
         return targetName;
     }
 
-    @Nonnull
     @Override
-    public String getMappedFileName(@Nonnull String pName) {
+    public String getMappedFileName(String pName) {
         final String name = getTargetName();
         if (name == null) {
             throw new IllegalStateException("The target file name has not been set.");

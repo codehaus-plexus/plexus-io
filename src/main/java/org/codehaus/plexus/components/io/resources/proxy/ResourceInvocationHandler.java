@@ -15,8 +15,6 @@
  */
 package org.codehaus.plexus.components.io.resources.proxy;
 
-import javax.annotation.Nonnull;
-
 import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.Method;
 
@@ -39,7 +37,7 @@ class ResourceInvocationHandler implements InvocationHandler {
     private final SymlinkDestinationSupplier symlinkDestinationSupplier;
     private final ResourceAttributeSupplier resourceAttributeSupplier;
 
-    public ResourceInvocationHandler(@Nonnull PlexusIoResource target, Object alternativeHandler) {
+    public ResourceInvocationHandler(PlexusIoResource target, Object alternativeHandler) {
         this.testImpl = target;
         this.hardLinkIdentitySupplier = asOrNull(alternativeHandler, HardLinkIdentitySupplier.class);
         this.contentSupplier = asOrNull(alternativeHandler, ContentSupplier.class);

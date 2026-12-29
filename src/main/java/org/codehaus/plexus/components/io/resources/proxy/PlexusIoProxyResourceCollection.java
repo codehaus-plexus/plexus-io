@@ -16,8 +16,6 @@ package org.codehaus.plexus.components.io.resources.proxy;
  * limitations under the License.
  */
 
-import javax.annotation.Nonnull;
-
 import java.io.IOException;
 import java.nio.charset.Charset;
 import java.util.Iterator;
@@ -44,7 +42,7 @@ public class PlexusIoProxyResourceCollection extends AbstractPlexusIoResourceCol
         implements EncodingSupported {
     private final PlexusIoResourceCollection src;
 
-    public PlexusIoProxyResourceCollection(@Nonnull PlexusIoResourceCollection src) {
+    public PlexusIoProxyResourceCollection(PlexusIoResourceCollection src) {
         this.src = src;
     }
 

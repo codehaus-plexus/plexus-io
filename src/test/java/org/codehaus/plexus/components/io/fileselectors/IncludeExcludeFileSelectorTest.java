@@ -1,7 +1,5 @@
 package org.codehaus.plexus.components.io.fileselectors;
 
-import javax.annotation.Nonnull;
-
 import java.io.InputStream;
 import java.net.URL;
 
@@ -58,7 +56,6 @@ class IncludeExcludeFileSelectorTest {
 
     private static AbstractPlexusIoResource resource(String name) {
         return new AbstractPlexusIoResource(name, 0, 0, true, false, true) {
-            @Nonnull
             @Override
             public InputStream getContents() {
                 throw new IllegalStateException("Not implemented");

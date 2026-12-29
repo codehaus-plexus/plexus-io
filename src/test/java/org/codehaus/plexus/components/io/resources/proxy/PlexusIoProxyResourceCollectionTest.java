@@ -16,8 +16,6 @@ package org.codehaus.plexus.components.io.resources.proxy;
  * limitations under the License.
  */
 
-import javax.annotation.Nonnull;
-
 import java.io.Closeable;
 import java.io.InputStream;
 import java.net.URL;
@@ -76,7 +74,6 @@ class PlexusIoProxyResourceCollectionTest {
         @Override
         public PlexusIoResource next() {
             return new AbstractPlexusIoResource("fud", 123, 22, true, false, false) {
-                @Nonnull
                 @Override
                 public InputStream getContents() {
                     return null;

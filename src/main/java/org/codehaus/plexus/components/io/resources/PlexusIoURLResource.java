@@ -16,8 +16,6 @@ package org.codehaus.plexus.components.io.resources;
  * limitations under the License.
  */
 
-import javax.annotation.Nonnull;
-
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.URL;
@@ -25,16 +23,10 @@ import java.net.URLConnection;
 
 public abstract class PlexusIoURLResource extends AbstractPlexusIoResource {
     protected PlexusIoURLResource(
-            @Nonnull String name,
-            long lastModified,
-            long size,
-            boolean isFile,
-            boolean isDirectory,
-            boolean isExisting) {
+            String name, long lastModified, long size, boolean isFile, boolean isDirectory, boolean isExisting) {
         super(name, lastModified, size, isFile, isDirectory, isExisting);
     }
 
-    @Nonnull
     @Override
     public InputStream getContents() throws IOException {
         final URL url = getURL();
