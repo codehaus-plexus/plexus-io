@@ -22,9 +22,9 @@ import javax.inject.Named;
 
 import java.io.File;
 
-import org.codehaus.plexus.util.FileUtils;
-import org.codehaus.plexus.util.MatchPatterns;
-import org.codehaus.plexus.util.SelectorUtils;
+import org.codehaus.plexus.components.io.internal.DirectoryScanner;
+import org.codehaus.plexus.components.io.internal.MatchPatterns;
+import org.codehaus.plexus.components.io.internal.SelectorUtils;
 
 /**
  * This file selector uses a set of patterns for including/excluding
@@ -139,7 +139,7 @@ public class IncludeExcludeFileSelector implements FileSelector {
      */
     public void setExcludes(@Nullable String[] excludes) {
         this.excludes = excludes;
-        final String[] defaultExcludes = useDefaultExcludes ? FileUtils.getDefaultExcludes() : new String[] {};
+        final String[] defaultExcludes = useDefaultExcludes ? DirectoryScanner.getDefaultExcludes() : new String[] {};
         computedExcludes = MatchPatterns.from(asExcludePatterns(excludes, defaultExcludes, File.separatorChar));
     }
 
@@ -219,16 +219,16 @@ public class IncludeExcludeFileSelector implements FileSelector {
     }
 
     /**
-     * Returns, whether to use the default excludes, as specified by
-     * {@link FileUtils#getDefaultExcludes()}.
+     * Returns, whether to use the default excludes. They cover version control metadata and
+     * temporary files.
      */
     public boolean isUseDefaultExcludes() {
         return useDefaultExcludes;
     }
 
     /**
-     * Sets, whether to use the default excludes, as specified by
-     * {@link FileUtils#getDefaultExcludes()}.
+     * Sets, whether to use the default excludes. They cover version control metadata and
+     * temporary files.
      */
     public void setUseDefaultExcludes(boolean pUseDefaultExcludes) {
         useDefaultExcludes = pUseDefaultExcludes;

@@ -36,7 +36,7 @@ import org.codehaus.plexus.components.io.attributes.PlexusIoResourceAttributes;
 import org.codehaus.plexus.components.io.attributes.SimpleResourceAttributes;
 import org.codehaus.plexus.components.io.filemappers.PrefixFileMapper;
 import org.codehaus.plexus.components.io.functions.PlexusIoResourceConsumer;
-import org.codehaus.plexus.util.DirectoryScanner;
+import org.codehaus.plexus.components.io.internal.DirectoryScanner;
 
 /**
  * Implementation of {@link PlexusIoResourceCollection} for the set

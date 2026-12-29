@@ -20,12 +20,13 @@ import javax.annotation.Nonnull;
 
 import java.io.File;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-import org.codehaus.plexus.util.FileUtils;
+import org.codehaus.plexus.components.io.internal.DirectoryScanner;
 
 @SuppressWarnings({"NullableProblems"})
 public final class PlexusIoResourceAttributeUtils {
@@ -145,7 +146,7 @@ public final class PlexusIoResourceAttributeUtils {
             @Nonnull File dir, boolean recursive, boolean followLinks) throws IOException {
         final List<String> fileAndDirectoryNames;
         if (recursive && dir.isDirectory()) {
-            fileAndDirectoryNames = FileUtils.getFileAndDirectoryNames(dir, null, null, true, true, true, true);
+            fileAndDirectoryNames = listFilesAndDirectories(dir);
         } else {
             fileAndDirectoryNames = Collections.singletonList(dir.getAbsolutePath());
         }
@@ -156,5 +157,21 @@ public final class PlexusIoResourceAttributeUtils {
             attributesByPath.put(fileAndDirectoryName, new FileAttributes(new File(fileAndDirectoryName), followLinks));
         }
         return attributesByPath;
+    }
+
+    // Files first, then directories, both prefixed with dir; dir itself keeps a trailing separator.
+    private static List<String> listFilesAndDirectories(File dir) {
+        DirectoryScanner scanner = new DirectoryScanner();
+        scanner.setBasedir(dir);
+        scanner.scan();
+
+        List<String> names = new ArrayList<>();
+        for (String file : scanner.getIncludedFiles()) {
+            names.add(dir + File.separator + file);
+        }
+        for (String directory : scanner.getIncludedDirectories()) {
+            names.add(dir + File.separator + directory);
+        }
+        return names;
     }
 }
