@@ -16,8 +16,6 @@ package org.codehaus.plexus.components.io.attributes;
  * limitations under the License.
  */
 
-import javax.annotation.Nullable;
-
 public interface PlexusIoResourceAttributes {
     int UNKNOWN_OCTAL_MODE = -1;
 
@@ -49,21 +47,18 @@ public interface PlexusIoResourceAttributes {
      * Gets the unix group id.
      * @return The unix group id, may be null ("not set"), even on unix
      */
-    @Nullable
     Integer getGroupId();
 
     /**
      * Returns the user name of the user owning the file. Probably not null :)
      * @return The user name
      */
-    @Nullable
     String getUserName();
 
     /**
      * The group name. May be null if groups are unsupported
      * @return the group names
      */
-    @Nullable
     String getGroupName();
 
     /**

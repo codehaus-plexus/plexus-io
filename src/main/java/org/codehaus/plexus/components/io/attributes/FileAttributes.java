@@ -16,9 +16,6 @@ package org.codehaus.plexus.components.io.attributes;
  * limitations under the License.
  */
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
-
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.FileSystem;
@@ -43,13 +40,10 @@ public class FileAttributes implements PlexusIoResourceAttributes {
 
     public static final LinkOption[] NOFOLLOW_LINK_OPTIONS = new LinkOption[] {LinkOption.NOFOLLOW_LINKS};
 
-    @Nullable
     private final Integer groupId;
 
-    @Nullable
     private final String groupName;
 
-    @Nullable
     private final Integer userId;
 
     private final String userName;
@@ -80,17 +74,16 @@ public class FileAttributes implements PlexusIoResourceAttributes {
      * @deprecated use {@link #FileAttributes(File)} and remove the unused userCache and groupCache parameters
      */
     @Deprecated
-    public FileAttributes(
-            @Nonnull File file, @Nonnull Map<Integer, String> userCache, @Nonnull Map<Integer, String> groupCache)
+    public FileAttributes(File file, Map<Integer, String> userCache, Map<Integer, String> groupCache)
             throws IOException {
         this(file);
     }
 
-    public FileAttributes(@Nonnull File file) throws IOException {
+    public FileAttributes(File file) throws IOException {
         this(file.toPath(), false);
     }
 
-    public FileAttributes(@Nonnull File file, boolean followLinks) throws IOException {
+    public FileAttributes(File file, boolean followLinks) throws IOException {
         this(file.toPath(), followLinks);
     }
 
@@ -102,7 +95,7 @@ public class FileAttributes implements PlexusIoResourceAttributes {
         return GIDS_CACHE.computeIfAbsent(fs, f -> new ConcurrentHashMap<>());
     }
 
-    public FileAttributes(@Nonnull Path path, boolean followLinks) throws IOException {
+    public FileAttributes(Path path, boolean followLinks) throws IOException {
         LinkOption[] options = followLinks ? FOLLOW_LINK_OPTIONS : NOFOLLOW_LINK_OPTIONS;
         Set<String> views = path.getFileSystem().supportedFileAttributeViews();
         String names;
@@ -160,7 +153,6 @@ public class FileAttributes implements PlexusIoResourceAttributes {
         this.lastModifiedTime = (FileTime) attrs.get("lastModifiedTime");
     }
 
-    @Nullable
     private static String getPrincipalName(Path path, String attribute) {
         try {
             Object owner = Files.getAttribute(path, attribute, LinkOption.NOFOLLOW_LINKS);
@@ -173,10 +165,10 @@ public class FileAttributes implements PlexusIoResourceAttributes {
     }
 
     public FileAttributes(
-            @Nullable Integer userId,
+            Integer userId,
             String userName,
-            @Nullable Integer groupId,
-            @Nullable String groupName,
+            Integer groupId,
+            String groupName,
             int octalMode,
             boolean symbolicLink,
             boolean regularFile,
@@ -199,11 +191,10 @@ public class FileAttributes implements PlexusIoResourceAttributes {
         this.lastModifiedTime = lastModifiedTime;
     }
 
-    public static @Nonnull PlexusIoResourceAttributes uncached(@Nonnull File file) throws IOException {
+    public static PlexusIoResourceAttributes uncached(File file) throws IOException {
         return new FileAttributes(file);
     }
 
-    @Nullable
     @Override
     public Integer getGroupId() {
 
@@ -218,7 +209,6 @@ public class FileAttributes implements PlexusIoResourceAttributes {
         return false;
     }
 
-    @Nullable
     @Override
     public String getGroupName() {
         return groupName;

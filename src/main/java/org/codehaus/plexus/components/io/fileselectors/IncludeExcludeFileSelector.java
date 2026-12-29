@@ -16,8 +16,6 @@ package org.codehaus.plexus.components.io.fileselectors;
  * limitations under the License.
  */
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
 import javax.inject.Named;
 
 import java.io.File;
@@ -61,7 +59,7 @@ public class IncludeExcludeFileSelector implements FileSelector {
      * @return <code>true</code> when the name matches against at least one
      *         exclude pattern, or <code>false</code> otherwise.
      */
-    protected boolean isExcluded(@Nonnull String name) {
+    protected boolean isExcluded(String name) {
         return computedExcludes.matches(name, isCaseSensitive);
     }
 
@@ -78,7 +76,7 @@ public class IncludeExcludeFileSelector implements FileSelector {
      *                 list is given, all elements must be
      *                 non-<code>null</code>.
      */
-    public void setIncludes(@Nullable String[] includes) {
+    public void setIncludes(String[] includes) {
         this.includes = includes;
         if (includes == null) {
             computedIncludes = ALL_INCLUDES;
@@ -92,19 +90,19 @@ public class IncludeExcludeFileSelector implements FileSelector {
         }
     }
 
-    private static @Nonnull String getCanonicalName(@Nonnull String pName) {
+    private static String getCanonicalName(String pName) {
         return getCanonicalName(pName, File.separatorChar);
     }
 
-    private static @Nonnull String getCanonicalName(@Nonnull String pName, char separatorChar) {
+    private static String getCanonicalName(String pName, char separatorChar) {
         return pName.replace('/', separatorChar).replace('\\', separatorChar);
     }
 
-    private static String asPattern(@Nonnull String pPattern) {
+    private static String asPattern(String pPattern) {
         return asPattern(pPattern, File.separatorChar);
     }
 
-    private static String asPattern(@Nonnull String pPattern, char separatorChar) {
+    private static String asPattern(String pPattern, char separatorChar) {
         String pattern = getCanonicalName(pPattern.trim(), separatorChar);
         if (pattern.endsWith(String.valueOf(separatorChar))) {
             pattern += "**";
@@ -121,7 +119,7 @@ public class IncludeExcludeFileSelector implements FileSelector {
      *         list is given, all elements must be
      *         non-<code>null</code>.
      */
-    public @Nullable String[] getIncludes() {
+    public String[] getIncludes() {
         return includes;
     }
 
@@ -137,7 +135,7 @@ public class IncludeExcludeFileSelector implements FileSelector {
      *                 should be excluded. If a non-<code>null</code> list is
      *                 given, all elements must be non-<code>null</code>.
      */
-    public void setExcludes(@Nullable String[] excludes) {
+    public void setExcludes(String[] excludes) {
         this.excludes = excludes;
         final String[] defaultExcludes = useDefaultExcludes ? FileUtils.getDefaultExcludes() : new String[] {};
         computedExcludes = MatchPatterns.from(asExcludePatterns(excludes, defaultExcludes, File.separatorChar));
@@ -148,8 +146,7 @@ public class IncludeExcludeFileSelector implements FileSelector {
      * that use the given separator, the same separator {@link #isSelected(FileInfo)}
      * uses for the names it matches.
      */
-    static String[] asExcludePatterns(
-            @Nullable String[] excludes, @Nonnull String[] defaultExcludes, char separatorChar) {
+    static String[] asExcludePatterns(String[] excludes, String[] defaultExcludes, char separatorChar) {
         final int count = excludes == null ? 0 : excludes.length;
         final String[] patterns = new String[count + defaultExcludes.length];
         for (int i = 0; i < count; i++) {
@@ -169,7 +166,7 @@ public class IncludeExcludeFileSelector implements FileSelector {
      *         should be excluded. If a non-<code>null</code> list is
      *         given, all elements must be non-<code>null</code>.
      */
-    public @Nullable String[] getExcludes() {
+    public String[] getExcludes() {
         return excludes;
     }
 
@@ -180,7 +177,7 @@ public class IncludeExcludeFileSelector implements FileSelector {
      * @param isCaseSensitive Whether the pattern is case sensitive.
      * @return True, if the pattern matches, otherwise false
      */
-    protected boolean matchPath(@Nonnull String pattern, @Nonnull String name, boolean isCaseSensitive) {
+    protected boolean matchPath(String pattern, String name, boolean isCaseSensitive) {
         return SelectorUtils.matchPath(pattern, name, isCaseSensitive);
     }
 
@@ -192,12 +189,12 @@ public class IncludeExcludeFileSelector implements FileSelector {
      * @return <code>true</code> when the name matches against at least one
      *         include pattern, or <code>false</code> otherwise.
      */
-    protected boolean isIncluded(@Nonnull String name) {
+    protected boolean isIncluded(String name) {
         return computedIncludes.matches(name, isCaseSensitive);
     }
 
     @Override
-    public boolean isSelected(@Nonnull FileInfo fileInfo) {
+    public boolean isSelected(FileInfo fileInfo) {
         final String name = getCanonicalName(fileInfo.getName());
         return isIncluded(name) && !isExcluded(name);
     }

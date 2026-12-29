@@ -16,7 +16,6 @@ package org.codehaus.plexus.components.io.filemappers;
  * limitations under the License.
  */
 
-import javax.annotation.Nonnull;
 import javax.inject.Named;
 
 /**
@@ -29,9 +28,8 @@ public class IdentityMapper extends AbstractFileMapper {
      */
     public static final String ROLE_HINT = "identity";
 
-    @Nonnull
     @Override
-    public String getMappedFileName(@Nonnull String pName) {
+    public String getMappedFileName(String pName) {
         if (pName == null || pName.isEmpty()) {
             throw new IllegalArgumentException("The source name must not be null.");
         }

@@ -16,8 +16,6 @@ package org.codehaus.plexus.components.io.resources;
  * limitations under the License.
  */
 
-import javax.annotation.Nonnull;
-
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.Iterator;
@@ -33,10 +31,8 @@ import org.codehaus.plexus.components.io.functions.InputStreamTransformer;
 public abstract class AbstractPlexusIoResourceCollection implements PlexusIoResourceCollection {
 
     static class IdentityTransformer implements InputStreamTransformer {
-        @Nonnull
         @Override
-        public InputStream transform(@Nonnull PlexusIoResource resource, @Nonnull InputStream inputStream)
-                throws IOException {
+        public InputStream transform(PlexusIoResource resource, InputStream inputStream) throws IOException {
             return inputStream;
         }
     }

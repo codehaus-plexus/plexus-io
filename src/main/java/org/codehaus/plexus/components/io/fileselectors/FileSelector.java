@@ -16,8 +16,6 @@ package org.codehaus.plexus.components.io.fileselectors;
  * limitations under the License.
  */
 
-import javax.annotation.Nonnull;
-
 import java.io.IOException;
 
 /**
@@ -30,5 +28,5 @@ public interface FileSelector {
      *   It is recommended, that the caller creates an instance
      *   of {@link org.codehaus.plexus.components.io.resources.PlexusIoResource}.
      */
-    boolean isSelected(@Nonnull FileInfo fileInfo) throws IOException;
+    boolean isSelected(FileInfo fileInfo) throws IOException;
 }

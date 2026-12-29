@@ -16,8 +16,6 @@ package org.codehaus.plexus.components.io.attributes;
  * limitations under the License.
  */
 
-import javax.annotation.Nullable;
-
 /*
  * A very simple pojo based PlexusIoResourceAttributes without any kind of backing
  */
@@ -64,13 +62,11 @@ public class SimpleResourceAttributes implements PlexusIoResourceAttributes {
         return mode;
     }
 
-    @Nullable
     @Override
     public Integer getGroupId() {
         return gid;
     }
 
-    @Nullable
     @Override
     public String getGroupName() {
         return groupName;

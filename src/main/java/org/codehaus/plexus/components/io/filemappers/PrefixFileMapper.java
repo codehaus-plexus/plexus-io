@@ -16,7 +16,6 @@ package org.codehaus.plexus.components.io.filemappers;
  * limitations under the License.
  */
 
-import javax.annotation.Nonnull;
 import javax.inject.Named;
 
 /**
@@ -31,9 +30,8 @@ public class PrefixFileMapper extends AbstractFileMapper {
 
     private String prefix;
 
-    @Nonnull
     @Override
-    public String getMappedFileName(@Nonnull String name) {
+    public String getMappedFileName(String name) {
         final String s = super.getMappedFileName(name); // Check for null, etc.
         return getMappedFileName(prefix, s);
     }

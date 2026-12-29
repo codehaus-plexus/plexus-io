@@ -16,8 +16,6 @@ package org.codehaus.plexus.components.io.functions;
  * limitations under the License.
  */
 
-import javax.annotation.Nonnull;
-
 import java.io.File;
 
 /**
@@ -28,6 +26,5 @@ public interface FileSupplier {
      * Supplies the file for this resource, not null.
      * @return The file
      */
-    @Nonnull
     File getFile();
 }

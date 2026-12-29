@@ -16,7 +16,6 @@ package org.codehaus.plexus.components.io.filemappers;
  * limitations under the License.
  */
 
-import javax.annotation.Nonnull;
 import javax.inject.Named;
 
 /**
@@ -60,9 +59,8 @@ public class FileExtensionMapper extends AbstractFileMapper {
         return targetExtension;
     }
 
-    @Nonnull
     @Override
-    public String getMappedFileName(@Nonnull String pName) {
+    public String getMappedFileName(String pName) {
         final String ext = getTargetExtension();
         if (ext == null) {
             throw new IllegalStateException("The target extension has not been set.");

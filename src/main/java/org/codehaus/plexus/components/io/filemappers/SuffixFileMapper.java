@@ -14,7 +14,6 @@ package org.codehaus.plexus.components.io.filemappers;
  * limitations under the License.
  */
 
-import javax.annotation.Nonnull;
 import javax.inject.Named;
 
 /**
@@ -48,9 +47,8 @@ public class SuffixFileMapper extends AbstractFileMapper {
         this.suffix = suffix;
     }
 
-    @Nonnull
     @Override
-    public String getMappedFileName(@Nonnull String pName) {
+    public String getMappedFileName(String pName) {
         final String name = super.getMappedFileName(pName);
         if (suffix == null) {
             throw new IllegalStateException("The suffix has not been set.");

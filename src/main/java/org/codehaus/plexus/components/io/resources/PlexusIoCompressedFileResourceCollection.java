@@ -16,8 +16,6 @@ package org.codehaus.plexus.components.io.resources;
  * limitations under the License.
  */
 
-import javax.annotation.Nonnull;
-
 import java.io.Closeable;
 import java.io.File;
 import java.io.IOException;
@@ -99,7 +97,6 @@ public abstract class PlexusIoCompressedFileResourceCollection
         final PlexusIoResourceAttributes attributes = getAttributes(f);
 
         final ContentSupplier contentSupplier = new ContentSupplier() {
-            @Nonnull
             @Override
             public InputStream getContents() throws IOException {
                 return getInputStream(f);
@@ -122,7 +119,7 @@ public abstract class PlexusIoCompressedFileResourceCollection
 
     protected abstract String getDefaultExtension();
 
-    protected abstract @Nonnull InputStream getInputStream(File file) throws IOException;
+    protected abstract InputStream getInputStream(File file) throws IOException;
 
     @Override
     public InputStream getInputStream(PlexusIoResource resource) throws IOException {

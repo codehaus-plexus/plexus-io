@@ -16,7 +16,6 @@ package org.codehaus.plexus.components.io.fileselectors;
  * limitations under the License.
  */
 
-import javax.annotation.Nonnull;
 import javax.inject.Named;
 import javax.inject.Singleton;
 
@@ -32,7 +31,7 @@ public class AllFilesFileSelector implements FileSelector {
     public static final String ROLE_HINT = "all";
 
     @Override
-    public boolean isSelected(@Nonnull FileInfo fileInfo) {
+    public boolean isSelected(FileInfo fileInfo) {
         return true;
     }
 }

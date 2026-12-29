@@ -16,8 +16,6 @@ package org.codehaus.plexus.components.io.resources;
  * limitations under the License.
  */
 
-import javax.annotation.Nonnull;
-
 /**
  * Default implementation of {@link PlexusIoResource}.
  */
@@ -31,12 +29,7 @@ public abstract class AbstractPlexusIoResource implements PlexusIoResource {
     private final boolean isExisting;
 
     protected AbstractPlexusIoResource(
-            @Nonnull String name,
-            long lastModified,
-            long size,
-            boolean isFile,
-            boolean isDirectory,
-            boolean isExisting) {
+            String name, long lastModified, long size, boolean isFile, boolean isDirectory, boolean isExisting) {
         this.name = name;
         this.lastModified = lastModified;
         this.size = size;
@@ -50,7 +43,6 @@ public abstract class AbstractPlexusIoResource implements PlexusIoResource {
         return lastModified;
     }
 
-    @Nonnull
     @Override
     public String getName() {
         return name;
